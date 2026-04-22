@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexTab — Your Browser, Supercharged</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #ffffff12;
+      --accent: #7c6bff;
+      --accent2: #ff6b9d;
+      --accent3: #6bffd8;
+      --text: #f0eeff;
+      --muted: #7a7a9a;
+      --glow: rgba(124, 107, 255, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* BACKGROUND ORBS */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 600px; height: 600px; background: rgba(124,107,255,0.12); top: -200px; right: -150px; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(255,107,157,0.08); bottom: 10%; left: -100px; }
+    .orb-3 { width: 300px; height: 300px; background: rgba(107,255,216,0.07); top: 50%; right: 10%; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px;
+      background: rgba(10,10,15,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 500 !important;
+      transition: opacity 0.2s, transform 0.2s !important;
+    }
+
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); color: #fff !important; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+      letter-spacing: 0.04em;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent3);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent3);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      max-width: 900px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      font-weight: 300;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 44px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 30px;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(124,107,255,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(124,107,255,0.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 30px;
+      border-radius: 12px;
+      font-weight: 400;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface2);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* MOCK EXTENSION UI */
+    .hero-preview {
+      margin-top: 80px;
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    .preview-window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .preview-bar {
+      background: var(--surface2);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .preview-dot:nth-child(1) { background: #ff5f56; }
+    .preview-dot:nth-child(2) { background: #ffbd2e; }
+    .preview-dot:nth-child(3) { background: #27c93f; }
+
+    .preview-url {
+      margin-left: 12px;
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      flex: 1;
+      text-align: left;
+    }
+
+    .preview-body {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .preview-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+      transition: border-color 0.3s;
+    }
+
+    .preview-card:hover { border-color: rgba(124,107,255,0.4); }
+
+    .preview-card-icon {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .preview-card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preview-card-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .preview-card .badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-free { background: rgba(107,255,216,0.15); color: var(--accent3); }
+    .badge-premium { background: rgba(255,107,157,0.15); color: var(--accent2); }
+
+    /* FEATURES SECTION */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .features {
+      padding: 120px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 600px;
+      margin-bottom: 64px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, var(--glow), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(124,107,255,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-card.premium-card::before {
+      background: radial-gradient(circle at top left, rgba(255,107,157,0.12), transparent 60%);
+    }
+
+    .feature-card.premium-card:hover { border-color: rgba(255,107,157,0.3); }
+
+    .feature-emoji { font-size: 2rem; margin-bottom: 20px; display: block; }
+
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .feature-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 20px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .tier-free { background: rgba(107,255,216,0.12); color: var(--accent3); }
+    .tier-premium { background: rgba(255,107,157,0.12); color: var(--accent2); }
+
+    /* PRICING */
+    .pricing {
+      padding: 120px 60px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 64px;
+      text-align: left;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: rgba(124,107,255,0.5);
+      background: linear-gradient(135deg, rgba(124,107,255,0.08), var(--surface));
+      box-shadow: 0 0 60px rgba(124,107,255,0.1);
+    }
+
+    .pricing-card .plan-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .pricing-card .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 20px 0 4px;
+    }
+
+    .pricing-card .plan-price span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .pricing-card .plan-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .plan-features li .check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .check-yes { background: rgba(107,255,216,0.15); color: var(--accent3); }
+    .check-no { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+    .plan-features li.active { color: var(--text); }
+
+    .plan-btn {
+      display: block;
+      text-align: center;
+      margin-top: 36px;
+      padding: 13px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .plan-btn-free {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .plan-btn-free:hover { background: var(--surface2); }
+
+    .plan-btn-premium {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(124,107,255,0.25);
+    }
+
+    .plan-btn-premium:hover { box-shadow: 0 0 50px rgba(124,107,255,0.45); transform: translateY(-1px); }
+
+    .featured-pill {
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 14px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    footer .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .features, .pricing { padding: 80px 24px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .preview-body { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav>
+    <div class="nav-logo">NexTab</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#" class="nav-cta">Add to Chrome</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Now in development — coming soon to Chrome
+    </div>
+
+    <h1>Your browser,<br><span class="gradient-text">supercharged.</span></h1>
+
+    <p class="hero-sub">
+      NexTab packs your favorite productivity tools right into Chrome — focus mode, a Pomodoro timer, smart bookmarks, AI summaries, and more.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">
+        <span>🚀</span> Get Early Access
+      </a>
+      <a href="#features" class="btn-secondary">
+        <span>✦</span> See Features
+      </a>
+    </div>
+
+    <div class="hero-preview">
+      <div class="preview-window">
+        <div class="preview-bar">
+          <div class="preview-dot"></div>
+          <div class="preview-dot"></div>
+          <div class="preview-dot"></div>
+          <div class="preview-url">chrome-extension://nextab/popup.html</div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-card">
+            <div class="preview-card-icon">⏱️</div>
+            <div class="preview-card-title">Pomodoro Timer</div>
+            <div class="preview-card-desc">Stay locked in with timed focus sessions.</div>
+            <span class="badge badge-free">FREE</span>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-icon">📝</div>
+            <div class="preview-card-title">Quick Notes</div>
+            <div class="preview-card-desc">Jot ideas without leaving your tab.</div>
+            <span class="badge badge-free">FREE</span>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-icon">🌐</div>
+            <div class="preview-card-title">Wiki Roulette</div>
+            <div class="preview-card-desc">Discover something random & interesting.</div>
+            <span class="badge badge-free">FREE</span>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-icon">🚫</div>
+            <div class="preview-card-title">Focus Mode</div>
+            <div class="preview-card-desc">Block distracting sites on demand.</div>
+            <span class="badge badge-premium">PREMIUM</span>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-icon">✨</div>
+            <div class="preview-card-title">AI Summarizer</div>
+            <div class="preview-card-desc">TL;DR any article or YouTube video.</div>
+            <span class="badge badge-premium">PREMIUM</span>
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-icon">🔖</div>
+            <div class="preview-card-title">Smart Bookmarks</div>
+            <div class="preview-card-desc">Auto-organized, always findable.</div>
+            <span class="badge badge-premium">PREMIUM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="features">
+      <div class="section-label reveal">What's inside</div>
+      <h2 class="section-title reveal">Everything you need, nothing you don't.</h2>
+
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <span class="feature-emoji">⏱️</span>
+          <h3>Pomodoro Timer</h3>
+          <p>Classic 25/5 focus blocks. Stay in flow, take real breaks, actually get stuff done.</p>
+          <span class="feature-tier tier-free">✦ Free</span>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-emoji">📝</span>
+          <h3>Quick Notes</h3>
+          <p>A lightweight notepad that's always one click away. No new tabs, no apps.</p>
+          <span class="feature-tier tier-free">✦ Free</span>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-emoji">🌐</span>
+          <h3>Wiki Roulette</h3>
+          <p>Hit a button, land somewhere fascinating. The internet is huge — explore it.</p>
+          <span class="feature-tier tier-free">✦ Free</span>
+        </div>
+        <div class="feature-card premium-card reveal">
+          <span class="feature-emoji">🚫</span>
+          <h3>Focus Mode</h3>
+          <p>Block any site with one click. Set timers, whitelist exceptions, stay locked in.</p>
+          <span class="feature-tier tier-premium">★ Premium</span>
+        </div>
+        <div class="feature-card premium-card reveal">
+          <span class="feature-emoji">✨</span>
+          <h3>AI Summarizer</h3>
+          <p>Paste any URL or YouTube link. Get a clean, instant summary powered by AI.</p>
+          <span class="feature-tier tier-premium">★ Premium</span>
+        </div>
+        <div class="feature-card premium-card reveal">
+          <span class="feature-emoji">🔖</span>
+          <h3>Smart Bookmarks</h3>
+          <p>Auto-tagged, searchable, always organized. Your saved links, finally under control.</p>
+          <span class="feature-tier tier-premium">★ Premium</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="pricing">
+      <div class="section-label reveal">Pricing</div>
+      <h2 class="section-title reveal" style="margin: 0 auto 0; text-align: center;">Simple, honest pricing.</h2>
+
+      <div class="pricing-grid">
+        <div class="pricing-card reveal">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">$0 <span>/ forever</span></div>
+          <div class="plan-desc">The essentials, no strings attached. Always free.</div>
+          <ul class="plan-features">
+            <li class="active"><span class="check check-yes">✓</span> Pomodoro Timer</li>
+            <li class="active"><span class="check check-yes">✓</span> Quick Notes</li>
+            <li class="active"><span class="check check-yes">✓</span> Wiki Roulette</li>
+            <li><span class="check check-no">—</span> Focus Mode</li>
+            <li><span class="check check-no">—</span> AI Summarizer</li>
+            <li><span class="check check-no">—</span> Smart Bookmarks</li>
+          </ul>
+          <a href="#" class="plan-btn plan-btn-free">Get Started Free</a>
+        </div>
+
+        <div class="pricing-card featured reveal">
+          <div class="featured-pill">⚡ Most Popular</div>
+          <div class="plan-name">Premium</div>
+          <div class="plan-price">$4 <span>/ month</span></div>
+          <div class="plan-desc">Every tool unlocked. Built for people who actually want to get things done.</div>
+          <ul class="plan-features">
+            <li class="active"><span class="check check-yes">✓</span> Everything in Free</li>
+            <li class="active"><span class="check check-yes">✓</span> Focus Mode</li>
+            <li class="active"><span class="check check-yes">✓</span> AI Summarizer</li>
+            <li class="active"><span class="check check-yes">✓</span> Smart Bookmarks</li>
+            <li class="active"><span class="check check-yes">✓</span> Early access to new tools</li>
+            <li class="active"><span class="check check-yes">✓</span> Priority support</li>
+          </ul>
+          <a href="#" class="plan-btn plan-btn-premium">Get Premium</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">NexTab</div>
+    <p>Built with ❤️ by Elnixity · © 2025</p>
+    <p style="color: var(--muted); font-size: 0.8rem;">Coming soon to the Chrome Web Store</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
